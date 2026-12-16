@@ -26,7 +26,10 @@
 
 ## 下一步（雲台）
 
-1. 修正 F2 雲台機構，讓 90°／90° 時朝前方水平。
-2. 決定雷射供電與開關方式（Pi GPIO17 + NPN）。
-3. 啟用硬體 PWM（`dtoverlay=pwm-2chan`）減少抖動。
-4. 把 `vision_pointer.py` 改成能在 Pi 上無螢幕執行，直接輸出 PWM。
+1. 修正 F2 雲台機構，讓 90°／90° 時朝前方水平（Issue #1）。
+2. 決定雷射供電與開關方式（Pi GPIO17 + NPN）（Issue #2）。
+3. 啟用硬體 PWM（`dtoverlay=pwm-2chan`）減少抖動（Issue #3）；舵機供電視情況改降壓模組（Issue #4）。
+4. 把 `vision_pointer.py` 改成能在 Pi 上無螢幕執行，直接輸出 PWM（Issue #5）。
+
+其他待辦：擺動分析 #6、部署 0.3.1 #7、重新盤點 #8、地面真值 #9、F1/F2 MPU 重試 #10、任務層狀態機 #11。
+用 `gh issue list` 或 GitHub 網頁的 Issues 分頁查看。

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F2 Orbit　雙軸雲台研究模型</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#182e40;background:#edf3f7;font:15px/1.55 system-ui,sans-serif}
+main{max-width:1280px;margin:auto;padding:clamp(12px,3vw,38px)}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin:0 0 20px}b,output{font-variant-numeric:tabular-nums}
+h1{margin:0;font-weight:700;letter-spacing:-1px;font-size:28px}em{font-style:normal;color:#0b7583}
+small,footer{font-size:13px;color:#556879}section{display:grid;grid-template-columns:1fr 315px;box-shadow:0 14px 40px #2037470f;border-radius:24px;overflow:hidden}
+figure{margin:0;position:relative;min-width:0;background:radial-gradient(ellipse at 48% 39%,#fff 13%,#dbe6ed 95%)}
+canvas{display:block;touch-action:none;width:100%;height:clamp(510px,68vh,800px);cursor:grab}
+canvas:active{cursor:grabbing}aside{background:#fff;padding:25px}
+button{border:1px solid #cfdae1;background:#fff;color:inherit;border-radius:9px;padding:10px 12px;cursor:pointer;font:inherit;font-size:14px}
+button:hover{background:#edf5f7}button[aria-pressed=true],#play{background:#0c6979;color:white;border-color:#0c6979}
+button:focus-visible,input:focus-visible{outline:3px solid #ec8c34}
+label{display:block;margin:20px 0 10px;font-weight:550}
+input{width:100%;margin:13px 0 0;accent-color:#087987}output{color:#087987}
+#explode{accent-color:#d9801c}.views{display:flex;gap:6px;flex-wrap:wrap}
+hr{border:0;border-top:1px solid #dae4ec;margin:22px 0}footer{margin-top:18px}
+figcaption,#angle{position:absolute;left:20px;bottom:15px;color:#415764;font-size:13px;pointer-events:none}
+#angle{top:18px;bottom:auto;font:600 13px/1.5 ui-monospace,monospace;letter-spacing:1px}
+p{margin:12px 0 0;font-size:14px;color:#496174}a{color:#006374}
+@media(max-width:780px){section{grid-template-columns:1fr}canvas{height:clamp(355px,55vh,520px)}aside{padding:18px}label{margin:11px 0}header{margin-bottom:10px}h1{font-size:24px}}
+</style>
+<main>
+<header><div><small>F2 &nbsp; / &nbsp; 機構研究　01</small><h1>Orbit <em>雙軸旋轉支架</em></h1></div><small>概念設計　·　未裝車　·　單位 mm</small></header>
+<section>
+<figure>
+<canvas id="view" aria-label="雙側叉架，下方水平軸座，右側俯仰驅動，左側滑環"></canvas>
+<div id="angle">3D　/　組合</div><figcaption>拖曳轉視角　·　滾輪縮放　·　橘色圈為前端</figcaption>
+</figure>
+<aside>
+<div class="row"><b>觀察角度</b><button id="reset">重設</button></div>
+<div class="views"><button data-a="0,0">正面</button><button data-a="90,0">右側</button><button data-a="-90,0">左側</button><button data-a="0,90">俯視</button></div>
+<hr>
+<div class="row"><b>雙軸運動</b><button id="play">連續旋轉</button></div>
+<label><span class="row">水平 Pan <output id="pv"></output></span><input id="pan" type="range" min="-720" max="720" value="0"></label>
+<label><span class="row">俯仰 Tilt <output id="tv"></output></span><input id="tilt" type="range" min="-720" max="720" value="0"></label>
+<label><span class="row">拆解檢視 <output id="ev"></output></span><input id="explode" type="range" min="0" max="100" value="0"></label>
+<hr>
+<b>兩條旋轉軸的交點</b>
+<p>底板上方 69 mm。中央艙朝前水平為 0°。水平軸下方與左側支臂內為滑環預留位置。</p>
+<p>兩軸可在模型中連續旋轉。滑桿只顯示正反各兩圈，分解圖只用來看零件。</p>
+</aside></section>
+<footer><span>底板 64 × 54　／　叉架內寬 48　／　外部旋轉預留 Ø106</span><a href="F2-Orbit.step" download>下載 STEP 組合模型</a></footer>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id),canvas=el('view'),g=canvas.getContext('webgl2',{antialias:true,alpha:true});
+if(!g){el('angle').textContent='需要 WebGL 2，請改用支援的瀏覽器或開啟 STEP';throw Error('WebGL2')}
+const program=g.createProgram();
+function shader(type,source){
+ const s=g.createShader(type);g.shaderSource(s,source);g.compileShader(s);
+ if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(s));g.attachShader(program,s);
+}
+shader(g.VERTEX_SHADER,`#version 300 es
+layout(location=0) in vec3 vertex;
+uniform vec4 pose;
+uniform vec3 offset;
+uniform vec2 scale;
+uniform int mode;
+out vec3 pos;
+mat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
+void main(){
+ vec3 p=vertex*.01;
+ if(mode==2){p.z-=/*AXIS*/69;p.yz=rot(-pose.w)*p.yz;p.z+=/*AXIS*/69;}
+ p+=offset;
+ if(mode!=0)p.xy=rot(pose.z)*p.xy;
+ p.z-=41.;
+ p.xy=rot(-pose.x)*p.xy;
+ p.yz=rot(pose.y)*p.yz;
+ pos=vec3(p.x,p.z,-p.y);
+ gl_Position=vec4(pos.xy*scale,p.y/350.,1.);
+}`);
+shader(g.FRAGMENT_SHADER,`#version 300 es
+precision highp float;
+in vec3 pos;
+uniform vec3 color;
+out vec4 pixel;
+void main(){
+ vec3 n=normalize(cross(dFdx(pos),dFdy(pos)));
+ float diffuse=.63+.42*max(0.,dot(n,normalize(vec3(-.6,1.,.62))))+.22*max(0.,n.x);
+ float spec=.26*pow(max(0.,dot(n,normalize(vec3(-.35,.48,1.)))),24.)+.13*pow(1.-abs(n.z),3.);
+ pixel=vec4(color*diffuse+spec,1.);
+}`);
+g.linkProgram(program);if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(program));
+g.useProgram(program);g.enable(g.DEPTH_TEST);
+const uniforms=Object.fromEntries(['scale','pose','offset','color','mode'].map(k=>[k,g.getUniformLocation(program,k)]));
+const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const objects=(/*MESHES*/[]).map(([hex,mode,d,v,f])=>{
+ const vao=g.createVertexArray();g.bindVertexArray(vao);
+ g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,decode(v),g.STATIC_DRAW);
+ g.vertexAttribPointer(0,3,g.SHORT,false,0,0);g.enableVertexAttribArray(0);
+ const idx=decode(f);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ELEMENT_ARRAY_BUFFER,idx,g.STATIC_DRAW);
+ return {vao,mode,d,color:hex.match(/../g).map(c=>parseInt(c,16)/255),count:idx.length/2};
+});
+const pan=el('pan'),tilt=el('tilt'),explode=el('explode'),play=el('play'),rad=Math.PI/180;
+let az=37,alt=21,zoom=1,active=false,last=0,drag=null,yaw=0,pitch=0;
+function draw(){
+ const dpr=Math.min(devicePixelRatio||1,2),w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);
+ if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h}
+ const ex=+explode.value/100,s=2*zoom*Math.min(w/(135+90*ex),h/(135+95*ex));
+ g.viewport(0,0,w,h);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
+ g.uniform2f(uniforms.scale,s/w,s/h);g.uniform4f(uniforms.pose,az*rad,alt*rad,yaw*rad,pitch*rad);
+ for(const m of objects){
+  g.bindVertexArray(m.vao);g.uniform1i(uniforms.mode,m.mode);g.uniform3fv(uniforms.color,m.color);
+  g.uniform3fv(uniforms.offset,m.d.map(t=>t*ex));g.drawElements(g.TRIANGLES,m.count,g.UNSIGNED_SHORT,0);
+ }
+ el('pv').value=Math.round(yaw)+'°';el('tv').value=Math.round(pitch)+'°';el('ev').value=explode.value+'%';
+ el('angle').textContent=ex?'3D　/　分解':'3D　/　組合';
+}
+function stop(){active=false;play.textContent='連續旋轉';cancelAnimationFrame(frame)}
+let frame;
+function tick(t){
+ if(!active)return;
+ const dt=Math.min(.1,(t-last)/1000);last=t;
+ yaw+=dt*25;pitch+=dt*44;
+ if(yaw>720)yaw-=720;if(pitch>720)pitch-=720;
+ pan.value=yaw;tilt.value=pitch;draw();frame=requestAnimationFrame(tick);
+}
+play.onclick=()=>{if(active)return stop();active=true;explode.value=0;play.textContent='暫停';last=performance.now();frame=requestAnimationFrame(tick)};
+for(const inp of [pan,tilt,explode])inp.oninput=()=>{stop();yaw=+pan.value;pitch=+tilt.value;draw()};
+el('reset').onclick=()=>{stop();pan.value=tilt.value=explode.value=yaw=pitch=0;az=37;alt=21;zoom=1;draw()};
+for(const b of document.querySelectorAll('[data-a]'))b.onclick=()=>{[az,alt]=b.dataset.a.split(',').map(Number);draw()};
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,az,alt]};
+canvas.onlostpointercapture=()=>drag=null;
+canvas.onpointermove=e=>{if(!drag)return;az=drag[2]-(e.clientX-drag[0])*.45;alt=Math.max(-90,Math.min(90,drag[3]+(e.clientY-drag[1])*.45));draw()};
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.45,Math.min(3,zoom*Math.exp(-e.deltaY*.001)));draw()};
+new ResizeObserver(draw).observe(canvas);draw();
+</script>
+</html>

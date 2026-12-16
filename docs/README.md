@@ -11,6 +11,7 @@ Nano 原始碼另存在 [Arduino-ugv](https://github.com/alanwriter/Arduino-ugv)
 | 每台車現在裝什麼程式／韌體？ | [部署狀態 DEPLOYMENT.md](DEPLOYMENT.md) |
 | 做過哪些實驗、結果如何、資料在哪？ | [實驗索引 EXPERIMENTS.md](EXPERIMENTS.md) |
 | 腳位、接線、輪徑、SSH 主機？ | [硬體配置 HARDWARE.md](HARDWARE.md) |
+| F2 新支架長什麼樣？ | [雙軸連續旋轉概念模型、尺寸與拆解](../design/f2-gimbal/README.md) |
 | 還有哪些問題沒解決？ | [已知問題 KNOWN_ISSUES.md](KNOWN_ISSUES.md) |
 | 某個參數為什麼這樣設？ | [技術決策 DECISIONS.md](DECISIONS.md) |
 | 接下來要做什麼？ | [研究路線 ROADMAP.md](ROADMAP.md)、GitHub Issues |

@@ -1,10 +1,20 @@
-# 綠色 X 雷射自動指向系統（Mac 端）
+# 三車編隊與雲台研究
 
-同一倉庫另有三車編隊、LiDAR 與歷史資料；入口與版本說明見 [專案地圖](PROJECT_MAP.md)。
+Leader 發送車上狀態，F1、F2 分別計算自己的路徑與輪速。下列日期是實驗或設計日期，各車最後確認的版本見[部署紀錄](docs/DEPLOYMENT.md)。
+
+**[中文研究日誌](docs/CHANGELOG.md)　·　[實驗索引](docs/EXPERIMENTS.md)　·　[文件總覽](docs/README.md)　·　[版本管理](docs/GIT_GUIDE.md)**
+
+| 日期 | 工作與結果 | 原始紀錄 |
+|---|---|---|
+| 2026-12-16 | F2 雲台桌測發現俯仰受限，改畫雙軸連續旋轉支架，尚未裝車 | [桌測](analysis/2026-12-16-f2-gimbal/README.md) · [模型](design/f2-gimbal/README.md) |
+| 2026-11-24 | 三車完成路徑 D，跟隨車以 Leader 回報的歷史位置重建車道 | [實跑與重播](analysis/2026-11-24-breadcrumb-path/README.md) · [誤差分析](analysis/2026-11-24-turn-controller-errors/README.md) |
+| 2026-11-18 | 三台車分別校正輪徑，完成兩趟左轉 | [當日紀錄](analysis/2026-11-18-SUMMARY.md) |
+
+## 綠色 X 雷射自動指向系統（Mac 端）
 
 本專案用 USB／iPhone 攝影機觀察印有綠色 X 的紙面，控制既有二軸雷射雲台，讓紅色雷射點逐步接近綠色 X 中心。它處理 Pan/Tilt 軸互相耦合、雲台不水平，以及紅點在紙面上呈弧形移動的情況。
 
-> 這個資料夾只有 Mac 端 Python 程式。它**不會上傳、修改或管理 Nano 韌體**，也沒有雷射開關控制。既有 Nano 韌體只需能從 USB serial 接收一行 `P,T\n`，例如 `155,30`。
+> 以下是原始 Mac 端工具的使用說明，與 F2 車體控制程式分開。它**不會上傳、修改或管理 Nano 韌體**，也沒有雷射開關控制。原始雲台 Nano 韌體只需能從 USB serial 接收一行 `P,T\n`，例如 `155,30`。
 
 ## 功能與流程
 

@@ -6,6 +6,18 @@
 
 ![雙側叉架與中央模組的組合及拆解示意](preview.png)
 
+## 3MF 與 SG90S 相容性
+
+| 檔案 | 用途 |
+|---|---|
+| [F2-Orbit.3mf](F2-Orbit.3mf) | 45 件彩色組合，含驅動器與軸承占位模型，供查看。請勿整座一起列印。 |
+| [F2-Orbit-shells.3mf](F2-Orbit-shells.3mf) | 底板、叉架、中央艙及面板分開排放，供外形試印。零件分別貼床，排版 111 × 94 mm。切片時檢查支撐與懸空處。 |
+| [SG90-fit.3mf](SG90-fit.3mf) | 40 × 21 × 2 mm 試尺寸板，中央開口 23.8 × 13.2 mm。用 100% 比例列印，斷電後從本體底端試套至固定耳，不要硬壓。 |
+
+**此版無法直接安裝 SG90S。** 以 [TowerPro SG90](https://towerpro.com.tw/product/sg90-analog/) 的 23 × 12.2 × 29 mm 標稱尺寸作試片參考。試片只檢查本體截面，未驗證實物型號、耳孔、軸心偏距、線材與舵臂。也不能把 SG90S 和之前桌測的 MG90S 當成同一顆。
+
+水平軸驅動占位為 Ø43 × 16 mm 的中空圓環，俯仰端為 Ø29 × 13 mm 圓柱。兩處都缺少矩形固定座、耳孔與舵臂接口。若保留雙軸多圈需求，還需核對驅動器能否持續旋轉並回報位置。市面上 [SG90S 可見不同轉角版本](https://synacorp.my/v3/en/servo-motors/1480-1550-sg90s-rc-micro-servo-motor-9g.html)，一般 180° 位置型無法達成多圈旋轉。
+
 ## 為什麼改成這個形狀
 
 原有[米羅 SG90／MG90S 支架](https://shop.mirotek.com.tw/shop/300007/)的側拍顯示，俯仰指令繼續增加時，面板的投影方向幾乎沒有改變。影像無法區分舵機行程、干涉或其他原因。這次依兩軸都要連續旋轉的需求，另建一套機構。
@@ -40,6 +52,8 @@ python3.12 -m venv .venv
 .venv/bin/python -m pip install cadquery==2.8.0
 .venv/bin/python model.py
 .venv/bin/python viewer.py
+.venv/bin/python -m pip install lib3mf==2.5.0
+.venv/bin/python export_3mf.py
 ```
 
 `model.py` 開頭的 `PITCH`、`BASE` 控制底板。改尺寸後須重新核對孔距、壁厚與周圍空間，並同步更新圖說。STEP 可在 CAD 軟體逐件檢視。預覽圖是本次設計的靜態快照。

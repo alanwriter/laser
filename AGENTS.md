@@ -1,5 +1,8 @@
 # laser 專案工作約定
 
+> 這份是 AI（Codex、Claude Code、Copilot）每次對話都會讀的**精簡規則與目錄**。
+> 歷史實驗經過、目前部署版本、硬體細節都在 `docs/`，需要時再讀；不要把歷史細節加回這裡。
+
 ## 後續工作方式
 
 本專案的程式、分析與文件工作，使用
@@ -7,172 +10,55 @@
 採用足夠簡單的作法、只修改任務相關內容，並依可驗證的完成條件檢查結果。
 小修改按實際需要從簡；三車實驗仍依下列實車操作與安全約定執行。
 
-這個資料夾控制三台實體差速車。新對話先讀 `pi_rover/RUNBOOK.md`、
-`pi_rover/NORMAL_FOLLOW_V0.1.0.md`、`pi_rover/CALIBRATION_PLAN.md`、
-`pi_rover/PLOT_CONVENTIONS.md` 與最近一次
-實跑紀錄；歷史 A/B 操作另見 `analysis/2026-10-29-f1-f2-theory/next_run_sop_draft.md`。
-不要把上一段對話的模擬或備份當作目前的實車狀態。
+## 新對話先讀
+
+這個資料夾控制三台實體差速車（Leader、F1、F2）。新對話先讀：
+
+1. [`docs/README.md`](docs/README.md)：文件總覽。
+2. [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)：每台車**現在**裝什麼程式與韌體、最後確認日期。
+3. [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md)：還沒解決的問題。
+4. [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md) 最上面一列（最近一次實驗）及其 README。
+5. 要上車時：`pi_rover/RUNBOOK.md`、`pi_rover/CALIBRATION_PLAN.md`、`pi_rover/PLOT_CONVENTIONS.md`；
+   歷史 A/B 操作另見 `analysis/2026-10-29-f1-f2-theory/next_run_sop_draft.md`。
+
+**不要把上一段對話的模擬或備份當作目前的實車狀態；也不要把專案記錄當成物理狀態的量測證據。**
 
 論文本身的資料（會議簡報、前作碩論、參考文獻 PDF、實驗影片）在使用者本機
 `~/Downloads/碩士論文/`，不進 Git；內容與閱讀順序見 `docs/THESIS_MATERIALS.md`。
 討論論文方向、章節或任務層設計前先讀該索引列出的 8/26、9/7 簡報與前作碩論。
 
-## 三車實驗
+## 三車實驗的固定規則
 
-- 使用者定義三車座標點在 **MPU6050**。車體長 250 mm、寬 150 mm，MPU 距車頭
+- **座標與畫圖**：三車座標點定義在 **MPU6050**。車體長 250 mm、寬 150 mm，MPU 距車頭
   100 mm，故圖上以 MPU 點為錨、車頭 +100 mm／車尾 −150 mm／左右 ±75 mm，
   依 CSV 航向旋轉半透明虛線車體。以後的軌跡圖都同時標點與車體外框；這只改
   圖的幾何呈現，不平移 CSV 座標或暗改控制器。詳見 `pi_rover/PLOT_CONVENTIONS.md`；
   GitHub Copilot 的對應提示在 `.github/copilot-instructions.md`。
-
-- F1 固定在 Leader 左後 `(-400,+400)` mm，使用 Pi 上的**舊版**編隊控制器。
-- F2 固定在 Leader 右後 `(-400,-400)` mm，使用**新版路徑**控制器。
-- `FOLLOWER-1`／`FOLLOWER-2` 會在最終位置 RESET 里程計；RESET 後若車被搬動或轉動，
+- **RESET 後不能動車**：`FOLLOWER-1`／`FOLLOWER-2` 會在最終位置 RESET 里程計；RESET 後若車被搬動或轉動，
   先停止，重新建立起點，不能拿那趟資料公平比較控制器。
-- 2026-10-29 實跑的 F2 曾在 RESET 後被移動，起跑航向為 `-81.9°`，現場有偏航／打滑；
-  那次資料只供診斷，不能作為新舊控制器的公平結論。三台控制程序已停止。
-- 同日第二趟 `07:47:22Z` 試跑的三台 CSV 在
-  `analysis/2026-10-29-f1-f2-theory/real_run_074722Z/`；後半段影片分析見該資料夾
-  `video_csv_findings.md`、`video_csv_sync.png`、`target_vs_odometry.png`。Leader 正常
-  `07:47:46Z` 完成；F1/F2 均 STOP，三台控制程序已退出。F2 首筆移動航向 0.0°；
-  F1/F2 車上估計的目標距離中位數為 245/52 mm。影片只有斜視畫面，尚無毫米級
-  地面真值，不能把車上里程計誤差當作實際地面誤差。
-- `normal-follow/v0.1.0` 是**GitHub 分支上的候選版本**：F1/F2 程式設定都使用各自路徑
-  切線的跟隨器。2026-11-12 三台 Pi 已部署更晚的本地候選
-  `0.2.0-dev+left-turn`（F1/F2 皆為新版路徑控制器）；三台 Nano 也已在
-  2026-11-12 備份原 flash／EEPROM 後燒錄純 MPU 航向候選版，`CONFIG`
-  第九欄均為 `1.00`。此組合尚未實車行走驗證。實車校正順序見
-  `pi_rover/CALIBRATION_PLAN.md`。
-  前述實跑 CSV 仍是 F1 舊／F2 新的歷史資料，不能當成雙新控制器的實測。
-- 新版路徑跟隨器用 `s_F=s_L−400 mm`；Leader 剛轉彎時 F2 仍在自己車道的
-  起點後方直線延伸段，**不是等 Leader 姿態穩定**。擬議 Leader 路徑仍保留
-  `length_mm=1500` 前進範圍，改為 `lead_in=250`、`amplitude=50`、`cycles=1`；
-  理論比較見 `analysis/2026-10-29-f1-f2-theory/route_candidate_1500/README.md`。
-  這只是離線候選，未改實車 RUNBOOK 或部署；更緩的路徑不能修復前述里程計
-  與影片相對間距不一致。
-- 同日第三趟 `08:40:14Z` 已完成，三台均收到 STOP、控制程序退出。完整影片
-  `IMG_8103.MOV` 只有最後 40 秒是行駛；對時圖與結論見
-  `analysis/2026-10-29-f1-f2-theory/real_run_084014Z/video_csv_findings.md`。
-  影片起跑／停止與 CSV 時間大致相合；但末段 F1 與 Leader 視覺上幾乎貼合，
-  CSV 卻推算兩車 MPU 點相距約 408 mm、依 250 × 150 mm 車身外框仍隔約 203 mm。
-  **時間對上不代表相對距離對上。** F1 舊／F2 新的車道橫向誤差中位數
-  `52.1/20.7 mm` 只是車上里程計，不能當成真實地面誤差或公平控制器結論。
-  本地放大對照圖為 `real_run_084014Z/final_spacing_check.png`（含影片畫面，
-  不隨 Git 分享）；下次需核對 MPU 起點標記、RESET 後擺位與輪速／里程校正。
-- 第三趟之前的「重跑並拍完整影片」預檢曾中止：F1 接地 PWM 80／800 ms
-  左右 count 1878／396、航向 −120.2°；使用者確認右輪明顯較慢或卡住。三台
-  均已送 STOP ACK，沒有送 `FOLLOWER-1`／`FOLLOWER-2`／`WAVE-3`。
-  詳見 `analysis/2026-10-29-f1-f2-theory/preflight_abort_f1_right_wheel.md`。
-  第三趟預檢仍有 F1 左右 count `1836/885`，雖旗標通過，右輪偏慢問題尚未排除。
-  2026-11-12 使用者澄清未觀察到卡滯或打滑，認為主要原因是兩顆廉價馬達
-  同 PWM 時的速度差；`MOTOR` 是開環 PWM，單靠 count 差不能判定機械卡住。
-  **下次要比較閉環 `VELOCITY` 的左右目標／實測 TPS 與 PWM，再判斷控制能力。**
-- 2026-11-12 的縮小左轉第一趟在馬達預檢前中止：Leader MPU6050 開機偵測
-  `present=0`，後續唯讀複查 `1／0／1`，呈間歇性；F1/F2 停在 CALIBRATE
-  提示時已送 STOP ACK，三台程序均退出，沒有實車行走或新 CSV。先檢查
-  Leader IMU 電源與 SDA/SCL 接線，穩定後才重新授權新一趟。詳見
-  `analysis/2026-11-12-compact-left-turn/preflight_abort_leader_imu.md`。
-  操作者接線後重新授權的第二趟唯讀 IMU 複查仍為 `1／1／0`，三台再次
-  STOP ACK，沒有校正、馬達預檢或行走；位址 105 是失敗時最後嘗試位址，
-  不能當作實際 MPU 位址變更。追加五次開機唯讀診斷為 `1／1／0／1／0`。
-  操作者確認馬達斷電、Leader 靜止後，已備份目前 flash／EEPROM，
-  只替 Leader 燒錄開機 MPU 最多五次重試的候選韌體，avrdude 驗證通過。
-  燒錄後 12 次 USB 重啟、每次八次 IMU 唯讀查詢全數 `present=1`、
-  address=104、讀取失敗 0；F1/F2 韌體未重燒。這只能通過靜態啟動檢查，
-  尚未重新做校正／馬達預檢或行走。需重新授權新一趟，再依安全旗標預檢。
-- 2026-11-12 隨後第三次授權的 `left_turn_v1` **已實車行走並依操作者「立刻暫停」
-  停止**：三台 STOP ACK、控制程序退出；F2 同時因車上估計的 Leader 距離
-  `1200.3 mm` 觸發過遠安全停止。原始 CSV 與影片分析見
-  `analysis/2026-11-12-compact-left-turn/real_run_094329Z/README.md`。
-  影片可見左側兩車接觸，車上 F1–Leader MPU 距離卻估至少 423 mm；
-  Leader 約 20 秒後左右 encoder 輪差轉角與 MPU 航向嚴重分離，
-  F2 目標航向誤差最高約 110°。**目前不可把這趟當作模擬驗證成功，
-  也不要直接重跑同一編隊設定。** 操作者後來在 Leader 安裝 RPLIDAR S3；
-  當時 Pi 暫無可用網路。
-- 2026-11-16 三台 Pi SSH 已恢復；Leader 靜止啟動 S3 標準掃描時，串流解析
-  失敗、沒有有效整圈資料，程式已送 LiDAR STOP；同一分鐘 Nano CH340 USB
-  在無人碰線的情況下斷線重連。不得據此宣稱光達看不到左右 250 mm 的車，
-  也不要直接重做掃描，先排查供電／USB 與串流問題。詳見
-  `analysis/2026-11-16-lidar-static/README.md`。使用者選擇不再試光達，
-  F1/F2 Pi 已將編隊近接停止門檻從 150 改為 **250 mm 車上估計的 MPU 點距離**；
-  尚未實車驗證，不能把它當作車身或線材的真實安全間隙。
-- 2026-11-16 Leader **單車 2 m 直線量測已完成並 STOP ACK、程序退出**，F1/F2 未行走。
-  25 mm/s 巡航命令下，Leader 車上估計 47.41 s 走 2002.7 mm，估計平均
-  約 42.2 mm/s；實測／目標 TPS 中位比左約 2.09、右約 1.73。車上橫向
-  和航向估計接近零。操作者以 MPU 垂直投影作起終點，回報實際約多走 300 mm
-  （約 2.3 m）；按此估值，里程少記約 13%、實際平均速度約 48.5 mm/s，
-  但終點尚未精確尺讀，不能當作毫米級地面真值。A7C II 影片抽幀可見直行
-  並超過預定距離；原始 CSV、抽幀與限制見
-  `analysis/2026-11-16-straight-2m/README.md`。光達 USB 仍接著但未掃描，
-  本趟未見新的 USB 重連訊息；先前掃描時 Nano USB 重連問題仍未排除。
-- 2026-11-16 Leader **單車 1 m、18 mm/s 複測已完成並 STOP ACK、程序退出**，
-  F1/F2 未行走。車上 30.41 s 走 1003.4 mm，操作者以 MPU 投影回報地面
-  約 115 cm，按約值地面／里程約 1.146；2 m 前趟約 1.148。
-  左／右穩態實測／目標 TPS 中位比約 2.10／1.76，確認低速輪速超速也重複發生。
-  終點左右 encoder count 5980／6004，A/B edges 相等、invalid transition 0；
-  這不排除所有漏計。1 m 固定機位影片已收到，約 1.1–1.2 m 的可見位移
-  與操作者約 115 cm 的讀值相容，但斜視不能獨立精讀 MPU 地面投影；原始 CSV、抽幀與判讀見
-  `analysis/2026-11-16-straight-1m/README.md`。目前不要只憑約值改韌體幾何
-  常數或直接重跑三車；先實量地面刻度與終點投影，再分開校正距離比例與輪速迴路。
-- 2026-11-16 Leader **低 PWM 接地掃描已結束，Nano STOP ACK、程序退出**。
-  前兩趟直線閉環的負積分反推約已到 −220 限幅；接地由靜止脈衝 PWM 25–50
-  幾乎不動，操作者也看到馬達反應但車落在死區。高 PWM 起轉後降到 45
-  仍有左右 count；降到 40 時車上航向達 +20.1°，超過 20° 護欄，
-  自動 STOP，PWM 35 未執行。原始兩份 CSV、數據與限制見
-  `analysis/2026-11-16-leader-pwm-sweep/README.md`。未改韌體；要分別處理
-  起轉／行進低速控制，並先實量輪徑與刻度，不能只增大積分限幅或套用約 1.147 比例。
-- 後續校正將**打滑列為試次排除條件**：操作者若觀察到輪胎空轉或車體滑移，
-  該趟標記無效並重做；有效試次的誤差分析不再以打滑作解釋。保留無效試次的
-  原始紀錄與排除原因，不混入每輪 PWM→TPS 曲線、里程比例或控制器比較。
-  TT 馬達左右輪同 PWM 轉速不同是正常待量測特性；逐車、逐輪量輸入輸出曲線，
-  再找左右輪共同可穩定控制的速度區間。
-- 2026-11-16 Leader 固定左右 `VELOCITY 18,18`、不做 Pi 航向修正的 40 cm
-  驗證在車上 223.3 mm 處因航向 −20.3° 護欄自動 STOP，Nano STOP ACK、
-  程序退出；F1/F2 未動。左右 count 1483／1237、平均 215.4／179.7 TPS，
-  輪差預測航向約 −18.7°，與 MPU 同方向。操作者未見打滑，車軸約偏 4 cm、
-  車頭偏更多；MPU 的精確地面偏移仍未量到。舊 CSV 可畫三車閉環「目標 TPS→
-  實測 TPS」近似圖，不能當開環 PWM 曲線；原始資料與圖見
-  `analysis/2026-11-16-motor-curves/README.md`。不要把此中止試次當成功直行。
-- 2026-11-17 Leader 已在備份後燒錄**逐輪速度→PWM 前饋**候選韌體；F1/F2 仍是 11/12
-  純 MPU 航向韌體（舊的共用前饋）。三台 Pi 程式未變（`0.2.0-dev+left-turn`）。
-  另外把 `leader_straight_calibration.py`（SHA `018e70a3…`，與 repo 相同）複製到
-  F1/F2 的 `~/pi_rover/`，用來量直線。Leader 的 `pi-leader.local` 解析失敗時
-  改用 IP `192.168.1.166`（SSH port 1144）。
-- 2026-11-18 F1/F2 直線里程比例：三台的「地面 = a × 車上 + b」斜率 a 都是
-  **1.140**，b 為 0.5–3 cm（擺位／讀值量級）。誤差是線性的，而且是三台共同的換算
-  尺度；快速校正在 Pi 層共用 1.140。舊韌體的 F1/F2 在 25 mm/s 命令時實際約
-  78–86 mm/s。一趟 F2 中途卡住，已標無效。見
-  `analysis/2026-11-18-follower-straight/README.md`。
-- 2026-11-18 11:01Z 大左轉（Pi 參數 = 地面 ÷ 1.140，Leader 60 mm/s）**無效**：
-  路線約需 3.9 m 前進距離，**實驗室直線只有約 2 m**，Leader 撞牆；F1/F2
-  舊韌體在 35 mm/s 命令下實際跑到 92／102 mm/s，Pi 拉不住，兩台都跑到
-  Leader 前面，分別觸發「Leader 太近」與「目標誤差過大」安全停止。三台
-  STOP ACK、程序退出。**F1/F2 的速度特性和 Leader 一致之前不跑三車編隊；新路線
-  先問場地尺寸、畫圖給使用者確認。** 見
-  `analysis/2026-11-18-left-turn-scaled/README.md`。
-- 2026-11-18 F1/F2 已燒錄逐輪前饋，三台再換成「自己 2 m 比例」的等效輪徑（Leader 74.64、F1 74.30、
-  F2 75.05 mm；`firmware/builds/2026-11-18/`，燒錄前備份在 `backups/2026-11-18-pre-*`）。三台 2 m 直線
-  （Pi 停車目標就是 2000 mm）Leader 地面 200 cm、F1/F2 操作者判定差幾公分；輪速 0.96–1.00 倍目標。
-  **Pi 路線參數從此直接用地面尺寸。** F1 開機時曾一次 MPU 偵測失敗（之後 5/5 正常；F1/F2 沒有開機重試 patch）。
-- 2026-11-18 12:23Z 場地內三車左轉（候選 B：直線 600、半徑 800、出彎 200、Leader 30 mm/s，Follower
-  預設 (−400, ±400)）**完成、無安全停止**；車上估計終點與模擬幾乎重合，F1/F2 停在彎道約 79°／72°
-  （落後 400 mm 的目標點在彎道中，設計如此）。地面真值尚未核對。見
-  `analysis/2026-11-18-left-turn-site/README.md`。實驗室可用場地：從 Leader 起點前約 2 m、左約 1.2 m。
-- **2026-11-19 底層定版 `baseline-2026-11-18`**：laser repo 標籤 `baseline-2026-11-18`（`main` 已快轉到此）＝
-  11/18 兩趟左轉所用 Pi 程式；Nano 原始碼在 Arduino-ugv `leader1-pi-usb`／`follower1-pi-usb`／`follower2-pi-usb`，
-  標籤 `flashed-2026-11-18-{leader,f1,f2}`，乾淨重編與車上 HEX 逐位元組相同（a3e804b4／631bb5a7／79f985ef）。
-  之後底層只修會擋住任務的問題；工作重心轉到雲台＋雷射與任務層（發現目標、派遣、確認、改派）。
-- 2026-11-24 分支 `breadcrumb-path/v0.1`：Follower 可選 `--path-source breadcrumb`，把收到的 Leader
-  位姿記成軌跡、局部擬合 MPU 航向得切線／曲率，再偏移成自己的車道；控制律不變，預設仍是
-  `analytic`（舊版標籤 `analytic-path-2026-11-24`）。Leader 封包新增 `next_target`（前方 300 mm）。
-  三台 Pi 已部署此分支（舊檔備份在 `~/pi_rover/backups/2026-11-24-pre-breadcrumb/`）。
-  **08:40:14Z 路徑 D 三車 breadcrumb 實跑完成、無安全停止，三台 STOP ACK、程序退出**；車上估計 F1 橫向最大 14 mm（11/18 為 30）、
-  F2 最大 33 mm（11/18 為 22）。用實際 Leader 資料重播顯示 breadcrumb 參考車道只多 3–4 mm；±15–30 mm 主要是
-  每台車自己 12–17 s 週期的擺動（解析版本也有）。影片 `IMG_8242.MOV` 與 Leader 時間對齊，斜拍無法量公分級誤差。
-  同晚 repo 把 breadcrumb 平滑視窗預設 160 → 300 mm（`0.3.1-dev+breadcrumb`，`--breadcrumb-window-mm`），**Pi 上仍是 0.3.0／160，未部署**。
-- 2026-11-24 三次左轉（B、D、D'）控制器誤差分析在 `analysis/2026-11-24-turn-controller-errors/`（假設車上定位正確）：
-  Follower e_y RMS 4–16 mm、直線不比彎道小；三台都有 13–16 s 週期擺動；轉向實際偏差約等於命令本身，命令幾乎沒觸限幅。見 `analysis/2026-11-24-breadcrumb-path/README.md`。
-  Pi 沒有 tmux；遠端用 `tail -f 輸入檔 | python3 -u …` 送提示字。
+- **車上估計不是地面真值**：時間對上不代表相對距離對上。CSV 路徑一律標為車上里程估計；
+  斜拍影片不能當毫米級地面真值。近接停止門檻 250 mm 是車上估計的 MPU 點距離，不是真實車身間隙。
+- **打滑試次排除**：操作者若觀察到輪胎空轉或車體滑移，該趟標記無效並重做；
+  有效試次的誤差分析不再以打滑作解釋。保留無效試次的原始紀錄與排除原因，
+  不混入每輪 PWM→TPS 曲線、里程比例或控制器比較。
+- **輪速判讀**：TT 馬達左右輪同 PWM 轉速不同是正常待量測特性；`MOTOR` 是開環 PWM，
+  單靠 count 差不能判定機械卡住。判斷控制能力要比較閉環 `VELOCITY` 的左右目標／實測 TPS 與 PWM。
+- **路線設計**：新路線先問場地尺寸、畫圖給使用者確認（已知場地：Leader 起點前約 2 m、左約 1.2 m）；
+  F1/F2 的速度特性和 Leader 一致之前不跑三車編隊。
+- **底層已定版**（`baseline-2026-11-18`）：之後底層只修會擋住任務的問題；
+  工作重心是雲台＋雷射與任務層（發現目標、派遣、確認、改派）。
+
+## 紀錄怎麼寫（每次做完事都要做）
+
+- commit 標題用中文：`YYYY-MM-DD 類別：做了什麼`（類別：實驗／分析／程式／韌體／部署／文件／設定）。
+  舊的英文 commit 不改寫。完整規則見 [`docs/GIT_GUIDE.md`](docs/GIT_GUIDE.md)。
+- 研究日誌 [`docs/CHANGELOG.md`](docs/CHANGELOG.md) 由 `python3 tools/changelog.py` 自動產生，不要手改；
+  一段工作結束後執行它，並以 `YYYY-MM-DD 文件：更新研究日誌` commit。當天標題加在 `docs/changelog_titles.tsv`。
+- 實車實驗：新增 `analysis/YYYY-MM-DD-主題/README.md`，並在 `docs/EXPERIMENTS.md` 加一列。
+- 部署或燒錄：更新 `docs/DEPLOYMENT.md`（可用 `tools/rover_inventory.sh` 唯讀盤點）。
+- 硬體、接線：`docs/HARDWARE.md`；問題：`docs/KNOWN_ISSUES.md`；重要取捨：`docs/DECISIONS.md`；
+  方向：`docs/ROADMAP.md`；細項待辦：GitHub Issues。
+- 狀態類文件只寫**最新狀態＋確認日期**；舊狀態留在研究日誌與實驗 README，不要堆在這份 AGENTS.md。
 
 ## 使用者偏好的試跑節奏
 

@@ -1,5 +1,7 @@
 # 專案地圖（2026-11-12 盤點）
 
+> **2026-12-16 起改用 [`docs/README.md`](docs/README.md) 當文件總覽**；本頁保留為 2026-11-12 的歷史快照，部署狀態以 [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) 為準。
+
 這個倉庫同時保存 Mac 雷射雲台、LiDAR 檢視工具與三車編隊的 Pi 程式。Nano 韌體另存於 [Arduino-ugv](https://github.com/alanwriter/Arduino-ugv)。**GitHub 分支、本機工作樹、Pi 上的程式與 Nano 已燒錄映像是四種不同狀態**；任何一種都不能自動代表另外三種。
 
 | 要找的內容 | 入口 | 性質 |

@@ -1,0 +1,88 @@
+# 研究日誌的中文對照表，由 tools/changelog.py 讀取。
+# 「date」列：日期<TAB>當天標題。
+# 「commit」列：舊英文 commit 的編號<TAB>類別<TAB>中文說明（可含 Markdown 連結，路徑相對於 docs/）。
+# 2026-12-15 起的中文標題 commit 不需要寫在這裡。
+date	2026-12-16	F2 雷射雲台桌測
+date	2026-12-15	專案設定
+date	2026-11-24	軌跡重建（breadcrumb）路徑跟隨
+date	2026-11-19	底層定版
+date	2026-11-18	輪徑校正、三車左轉首次乾淨完成
+date	2026-11-17	Leader 逐輪速度前饋
+date	2026-11-16	Leader 直線與低 PWM 校正
+date	2026-10-29	F1 舊／F2 新控制器實車比較
+date	2026-10-22	操作手冊
+date	2026-10-14	加入 F2、三車第一次編隊
+date	2026-10-13	加入 F2、三車第一次編隊
+date	2026-10-05	Leader 與 F1 編隊雛形
+date	2026-10-03	Leader 與 F1 編隊雛形
+date	2026-10-01	Leader 與 F1 編隊雛形
+date	2026-09-29	Leader 與 F1 編隊雛形
+commit	b183b44	文件	F2 關機前盤點：Pi 4／Debian 13、車上程式與 `7d1ea22` 逐位元組相同、雲台接線 GPIO12／13
+commit	792131b	實驗	F2 樹莓派直接控制兩顆 MG90S 的桌面掃描、iPhone 側拍量角度、離線重播工具（[紀錄](../analysis/2026-12-16-f2-gimbal/README.md)）
+commit	ebe7be2	文件	修正左轉誤差筆記中的封包延遲單位
+commit	2fbb2a9	分析	最近三次左轉（B、D、D'）的控制器誤差，期刊式指標（[紀錄](../analysis/2026-11-24-turn-controller-errors/README.md)）
+commit	299255a	分析	簡報圖：breadcrumb 平滑視窗、切線 vs 解析路線
+commit	25cea85	程式	breadcrumb 平滑視窗預設 160 → 300 mm（`0.3.1-dev`，當時未部署），附路徑來源重播
+commit	8c579f4	分析	用 Leader 實際資料重播 breadcrumb 誤差，對照影片
+commit	354079a	文件	修正 breadcrumb 實跑筆記的 Leader 行駛時間
+commit	9099bf4	實驗	路徑 D 三車 breadcrumb 第一次實跑完成、無安全停止（[紀錄](../analysis/2026-11-24-breadcrumb-path/README.md)）
+commit	7d1ea22	程式	新增 breadcrumb 路徑來源：Follower 用收到的 Leader 軌跡重建自己的車道（2026-11-24 部署到三台 Pi）
+commit	10a06b8	文件	新舊 Follower 控制器比較的簡報卡；改用 breadcrumb 前的最後版本
+commit	f64fec2	文件	建立本機論文資料夾索引 [THESIS_MATERIALS.md](THESIS_MATERIALS.md)
+commit	78f130b	文件	凍結 11/18 底層版本，加入兩趟左轉的影片 × CSV 覆盤
+commit	8954689	文件	11/18 總整理與資料位置（[總整理](../analysis/2026-11-18-SUMMARY.md)）
+commit	251437b	實驗	較快左轉（候選 D），Follower 完成 90°
+commit	684a436	實驗	場地內三車左轉（候選 B）完成、無安全停止
+commit	4316a66	實驗	候選 B 前 F1 開機間歇抓不到 MPU，中止一次
+commit	edec7a1	分析	新增讓 Follower 完成轉彎的左轉候選
+commit	c170d65	分析	依實驗室地板尺寸設計左轉候選
+commit	11d64cd	實驗	三台用各自輪徑的 2 m 驗收
+commit	fd695c2	部署	三台 Nano 燒錄各自 2 m 比例的等效輪徑
+commit	031cc26	韌體	改用每台車自己 2 m 比例的等效輪徑
+commit	2d09119	韌體	準備三台共用 74.1 mm 等效輪徑（後被 `031cc26` 取代）
+commit	abd46d7	部署	F1／F2 燒錄逐輪速度前饋
+commit	f8506ad	韌體	準備 F1／F2 逐輪前饋候選（未燒錄）
+commit	1bbf555	實驗	1.140 比例大左轉**無效**：路線超出場地、Follower 速度不符
+commit	36ebf2b	實驗	F1／F2 直線里程比例（三台斜率皆 1.140）
+commit	24b45f0	文件	編隊分析與 Leader 前饋試驗階段總結
+commit	931af63	部署	Leader 燒錄前饋；EEPROM 讀回限制紀錄
+commit	cd29590	部署	前饋更新前備份 Leader 韌體與 Pi 程式
+commit	aa63455	文件	前饋更新前的專案快照
+commit	ec3aa51	韌體	準備 Leader 逐輪前饋候選（未燒錄）
+commit	b070591	分析	Leader 速度命令 → PWM 響應
+commit	4409cdf	分析	Leader 右起始 sine 實跑對照影片地面標記
+commit	7559d61	分析	三車輪速響應；等目標輪速直行在 −20° 護欄停止
+commit	7c47b5f	文件	馬達曲線對照方法；打滑試次列為排除
+commit	38980ca	實驗	Leader 1 m 精讀直線
+commit	5888d96	分析	PWM 掃描與先前 encoder 校正對帳
+commit	5ad7481	文件	釐清 Leader 左右輪徑
+commit	f015b1e	實驗	記錄實量 Leader 輪徑
+commit	a895756	實驗	Leader 低 PWM 校正與輪距
+commit	9a72d5c	分析	提議較寬 ±600 mm 視覺展示隊形
+commit	71990be	分析	較緩 1.5 m Leader 路線與 Follower 轉彎延遲
+commit	053d603	分析	修正影片 vs 里程計間距判讀
+commit	d869522	文件	以 MPU 為錨點畫車體的繪圖約定（給 Codex 與 Copilot）
+commit	972912c	實驗	F1 右輪預檢中止紀錄
+commit	909c0db	程式	normal-follow v0.1.0：兩台 Follower 都用路徑切線
+commit	3cb641a	文件	三車編隊 RUNBOOK
+commit	13e3a98	程式	Follower 在預設短路線終點停車
+commit	a0ed4fc	文件	歸檔本機實驗紀錄與圖
+commit	4fda4ec	文件	備份三台 Pi 專案與實驗資料
+commit	b77b560	程式	F2 使用已驗證的低速啟動程序
+commit	75dec9c	程式	新增右後方 Follower 2 編隊控制器
+commit	059a742	程式	Leader 座標系編隊遙測紀錄
+commit	6a2f7a5	程式	平滑 Follower 轉向命令
+commit	3fdb4c3	程式	碰撞停止前低速重新取得隊形
+commit	b1086a3	程式	Leader 波形起步放緩
+commit	2d63334	程式	實體擺位後重設編隊里程
+commit	ae110b2	程式	F1 改到較寬的左後方位置
+commit	f77d55d	程式	以極座標控制追左後方目標
+commit	18b1d4e	程式	安全的 F1 UDP 編隊控制器
+commit	fc3d0d3	程式	Pi 波形控制寫入 CSV
+commit	45531dd	程式	Pi 波形追蹤改用 Nano 速度控制
+commit	102fd2a	程式	Pi 規劃的 Leader sine 波控制
+commit	58c2f02	程式	Nano 啟用流程維持單一序列連線
+commit	0e8dcf1	程式	校正後另外回報 encoder 預檢
+commit	37efbbc	程式	Leader 遙測限制對齊 Nano 韌體
+commit	38a6080	程式	新增 Leader-1 編隊控制器
+commit	536337b	設定	初始匯入（Mac 雷射雲台 `vision_pointer.py` 等）

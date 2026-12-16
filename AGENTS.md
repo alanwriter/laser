@@ -1,5 +1,12 @@
 # laser 專案工作約定
 
+## 後續工作方式
+
+本專案的程式、分析與文件工作，使用
+`.agents/skills/karpathy-guidelines/SKILL.md` 的原則：釐清關鍵假設與取捨、
+採用足夠簡單的作法、只修改任務相關內容，並依可驗證的完成條件檢查結果。
+小修改按實際需要從簡；三車實驗仍依下列實車操作與安全約定執行。
+
 這個資料夾控制三台實體差速車。新對話先讀 `pi_rover/RUNBOOK.md`、
 `pi_rover/NORMAL_FOLLOW_V0.1.0.md`、`pi_rover/CALIBRATION_PLAN.md`、
 `pi_rover/PLOT_CONVENTIONS.md` 與最近一次

@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>F2 雲台｜車身方向與逐點實測</title>
+  <style>
+    body {
+      margin: auto;
+      padding: 3vw;
+      max-width: 1120px;
+      font:
+        16px/1.6 -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+      background: #f5f8fa;
+      color: #193348;
+    }
+    h1 {
+      margin: 6px 0;
+      font-size: clamp(24px, 4vw, 36px);
+    }
+    p {
+      margin: 8px 0 16px;
+    }
+    small,
+    footer {
+      color: #496277;
+    }
+    b,
+    a {
+      color: #00776c;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 1.12fr 1fr;
+      gap: 18px;
+      margin: 20px 0;
+    }
+    article {
+      background: white;
+      border: 1px solid #dae4ec;
+      border-radius: 16px;
+      padding: 20px;
+      min-width: 0;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    button,
+    select {
+      font: inherit;
+      border: 1px solid #c8d6df;
+      border-radius: 8px;
+      padding: 6px 11px;
+      background: white;
+      color: #193348;
+      max-width: 100%;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #e9f5f4;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    img {
+      width: 100%;
+      border-radius: 10px;
+    }
+    #pic {
+      aspect-ratio: 16/9;
+      object-fit: contain;
+      background: #192e3c;
+    }
+    input {
+      width: 99%;
+      accent-color: #00776c;
+    }
+    output {
+      display: block;
+      font-weight: 600;
+      padding: 10px 0;
+    }
+    #note {
+      min-height: 50px;
+    }
+    footer {
+      font-size: 14px;
+    }
+    @media (max-width: 760px) {
+      section {
+        grid-template-columns: 1fr;
+      }
+      article {
+        padding: 12px;
+      }
+    }
+  </style>
+  <header>
+    <small>F2　 /　 2026.12.16　 /　 雷射與輪馬達斷電</small>
+    <h1>從 F2 車上看雷射方向</h1>
+    Pan 測到 20°–160°。Tilt 從 20° 增至 90° 時，側拍轉幅約 60°。再增至
+    160°，釋放後仍停在相近位置。
+  </header>
+  <section>
+    <article>
+      <nav>
+        <button id="iso">斜視</button><button id="top">俯視</button
+        ><button id="side">側視</button><small>拖曳改變視角</small>
+      </nav>
+      <canvas
+        width="960"
+        height="860"
+        id="globe"
+        aria-label="F2 車身與雲台方向示意"
+      ></canvas>
+      <b>● 車頭側</b>　<span style="color: #cf4931">● 車尾側</span>　<span
+        style="color: #d91d49"
+        >➜ 此步的推估方向</span
+      >
+      <p>
+        拖動右側的滑桿看方向變化。空心點代表掃描取樣，扇形代表不同時刻能指向的方向。箭頭長度不代表射程。
+      </p>
+    </article>
+    <article>
+      <nav>
+        <select id="jump" aria-label="跳到測試段落">
+          <option value="10">Tilt 從 20° 增至 160°</option>
+          <option value="24">Tilt 從 160° 回程</option>
+          <option value="34">轉折區 5° 複測</option>
+          <option value="40">Tilt 從 90° 減至 20°</option>
+          <option value="51">Pan 掃描 · Tilt 20°</option>
+          <option value="65">Tilt 掃描 · Pan 20°</option>
+          <option value="72">Pan 掃描 · Tilt 90°</option>
+          <option value="86">Tilt 往返 · Pan 160°</option>
+          <option value="100">回到中間</option>
+        </select>
+      </nav>
+      <output id="label"></output>
+      <small hidden id="missing"
+        >照片僅存於實驗用 Mac。仍可逐步查看指令和方向。</small
+      ><a id="photo" target="_blank"><img id="pic" alt="此步驟的實測影像" /></a>
+      <input
+        id="slider"
+        type="range"
+        aria-label="測試順序"
+        min="0"
+        max="107"
+        value="10"
+      />
+      <nav>
+        <button id="prev">上一步</button><button id="next">下一步</button
+        ><button id="toggle">看變化最大幀</button>
+      </nav>
+      <p id="note"></p>
+      <small id="detail"></small>
+    </article>
+  </section>
+  <img src="vehicle.png" alt="雲台車身方向" />
+  <details>
+    <summary>查看球面與往返曲線</summary>
+    <img src="sphere.png" alt="俯仰回程差與球面推估" />
+  </details>
+  <footer>
+    <p>
+      圖中依操作者描述，假設 Pan 90°、Tilt 90°
+      時朝車尾上方，方位按指令等距排列。Pan 125°
+      的側拍使用面板長邊與平行邊的投影斜率中位數估計方向，畫面向右為 0°，向上為
+      90°。其餘方位借用同一條 Tilt
+      遞增曲線。相機透視、安裝角及回程差都會影響方向。未量測絕對方位、出光方向或地面水平。
+    </p>
+    <p>
+      每步 GPIO 50 Hz，8 個脈衝，約 0.16 秒。變化最大幀取自指令後約 0.96
+      秒內，依局部畫面相對動作前的像素變化挑選。此幀與通電時刻未硬體同步。CSV 的
+      peak 和 after 為任一色頻亮度差大於 45 的像素數。highs 為 GPIO
+      軟體取樣的上升次數。另有一次 Tilt 30° 複查 因紅色像素觸發暫停，未列入 108
+      筆，後續已補測。
+    </p>
+    <a href="sweep.csv">補測 CSV</a>　·　<a href="sphere.png">球面圖 PNG</a
+    >　·　<a href="commands.csv">首輪 36 筆指令</a>
+  </footer>
+  <script>
+    const data = SWEEP_DATA,
+      $ = (id) => document.getElementById(id),
+      C = $("globe"),
+      ctx = C.getContext("2d"),
+      rad = Math.PI / 180,
+      cos = Math.cos,
+      sin = Math.sin;
+    let yaw = 26,
+      elev = 24,
+      idx = 10,
+      peak = false,
+      start;
+    const ref = data.slice(10, 18).map((x) => x.side_deg);
+    function tilt(t) {
+      let n = Math.max(0, Math.min(7, t / 10 - 2)),
+        lo = Math.floor(n);
+      return ref[lo] + (n - lo) * (ref[Math.min(7, lo + 1)] - ref[lo]);
+    }
+    function line(arr, color, w = 2, fill = false) {
+      ctx.beginPath();
+      arr.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.strokeStyle = color;
+      ctx.lineWidth = w;
+      if (fill) {
+        ctx.fillStyle = color;
+        ctx.fill();
+      } else ctx.stroke();
+    }
+    function dot(pt, c, r = 6) {
+      ctx.beginPath();
+      ctx.arc(pt[0], pt[1], r, 0, Math.PI * 2);
+      ctx.fillStyle = c;
+      ctx.fill();
+    }
+    const seq = (a, b, s = 2) =>
+      Array.from({ length: Math.floor((b - a) / s) + 1 }, (_, i) => a + i * s);
+    function draw() {
+      ctx.clearRect(0, 0, 960, 860);
+      const a = yaw * rad,
+        h = elev * rad,
+        scale = 1.08 - 0.25 * sin(h),
+        ox = 420,
+        oy = 515 - 110 * sin(h);
+      function proj(x, y, z) {
+        return [
+          ox + scale * (x * cos(a) + y * sin(a)),
+          oy + scale * ((x * sin(a) - y * cos(a)) * sin(h) - z * cos(h)),
+          (x * sin(a) - y * cos(a)) * cos(h) + z * sin(h),
+        ];
+      }
+      function dir(p, b, len = 390) {
+        let u = (p - 90) * rad,
+          v = b * rad;
+        return proj(
+          -len * cos(u) * cos(v),
+          len * cos(v) * sin(u),
+          len * sin(v),
+        );
+      }
+      function label(s, pos, cl) {
+        ctx.fillStyle = cl;
+        ctx.font = "bold 26px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(s, ...pos.slice(0, 2));
+      }
+      function arrow(from, to, c, w) {
+        line([from, to], c, w);
+        let b = Math.atan2(to[1] - from[1], to[0] - from[0]);
+        line(
+          [
+            to,
+            ...[-0.42, 0.42].map((t) => [
+              to[0] - 19 * cos(b + t),
+              to[1] - 19 * sin(b + t),
+            ]),
+          ],
+          c,
+          1,
+          true,
+        );
+      }
+      let origin = proj(0, 0, 0);
+      for (let x = -300; x <= 420; x += 60)
+        line([proj(x, -300, -205), proj(x, 300, -205)], "#e7edf1", 1.5);
+      for (let y = -300; y <= 300; y += 60)
+        line([proj(-300, y, -205), proj(420, y, -205)], "#e7edf1", 1.5);
+      let faces = [];
+      function face(points, c) {
+        let q = points.map((v) => proj(...v));
+        faces.push([q.reduce((t, v) => t + v[2], 0) / q.length, q, c]);
+      }
+      function block(x, y, z, l, w, t, top, side) {
+        let lo = [
+            [x, y, z],
+            [x + l, y, z],
+            [x + l, y + w, z],
+            [x, y + w, z],
+          ],
+          hi = lo.map(([x, y]) => [x, y, z + t]);
+        for (let i = 0; i < 4; i++) {
+          let j = (i + 1) % 4;
+          face([lo[i], lo[j], hi[j], hi[i]], side);
+        }
+        face(hi, top);
+      }
+      function wheel(y) {
+        const rim = (dy, r) =>
+          seq(0, 345, 15).map((t) => [
+            137 + r * cos(t * rad),
+            dy,
+            -151 + r * sin(t * rad),
+          ]);
+        let f = rim(y - 18, 54),
+          g = rim(y + 18, 54);
+        for (let i = 0; i < 24; i++) {
+          let j = (i + 1) % 24;
+          face([f[i], f[j], g[j], g[i]], i % 2 ? "#253342" : "#354656");
+        }
+        for (let s of [-1, 1]) {
+          face(rim(y + s * 18, 54), "#243344");
+          face(rim(y + s * 19, 42), "#efb431");
+          face(rim(y + s * 20, 25), "#cb8819");
+          face(rim(y + s * 21, 10), "#475663");
+        }
+      }
+      block(-69, -91, -158, 354, 182, 11, "#c1d5dc", "#88a4ae");
+      for (let x of [-44, 250])
+        for (let y of [-71, 63])
+          block(x, y, -151, 8, 8, 67, "#ecd198", "#a78751");
+      block(1, -45, -145, 83, 90, 23, "#aa4631", "#862f20");
+      block(-69, -91, -90, 354, 182, 10, "#d7e6eb", "#839da9");
+      block(92, -63, -79, 152, 126, 36, "#284557", "#263748");
+      block(82, -64, -42, 166, 128, 7, "#218364", "#166450");
+      for (let i = 0; i < 3; i++)
+        block(211, -55 + i * 39, -35, 38, 31, 26, "#c2cfd5", "#8096a5");
+      block(135, -29, -35, 49, 49, 8, "#344656", "#142939");
+      wheel(113);
+      wheel(-113);
+      block(-44, -44, -79, 88, 88, 12, "#384c5e", "#172c3b");
+      block(-32, -25, -66, 64, 50, 46, "#384d5e", "#223448");
+      block(-18, -19, -20, 36, 38, 20, "#586978", "#1e3344");
+      faces
+        .sort((a, b) => a[0] - b[0])
+        .forEach(([, q, c]) => line(q, c, 1, true));
+      arrow(proj(290, 0, -115), proj(378, 0, -115), "#152f44", 5);
+      label("車頭", proj(355, 50, -64), "#153448");
+      label("車尾", proj(-140, 50, -90), "#51687c");
+      let r = data[idx],
+        t =
+          r.side_deg !== ""
+            ? peak
+              ? r.peak_side_deg
+              : r.side_deg
+            : tilt(+r.tilt_cmd),
+        q = dir(+r.pan_cmd, t);
+      for (let [b, c] of [
+        [60, "#cf4931"],
+        [120, "#007e78"],
+      ]) {
+        let ring = seq(20, 160).map((p) => dir(p, b));
+        line([origin, ...ring], c + "17", 1, true);
+        for (let u of [20, 160]) line([origin, dir(u, b)], c + "99", 2);
+        if (elev > 1) line([dir(90, 90), ...ring], c + "40", 1, true);
+        else
+          line(
+            [
+              origin,
+              ...seq(Math.min(b, 90), Math.max(b, 90)).map((v) => dir(90, v)),
+            ],
+            c + "36",
+            1,
+            true,
+          );
+        line(ring, c, 4);
+        for (let u of [20, 90, 160])
+          line(
+            seq(Math.min(b, 90), Math.max(b, 90)).map((v) => dir(u, v)),
+            c + "aa",
+            2,
+          );
+        for (let u = 20; u <= 160; u += 10) {
+          dot(dir(u, b), c, 7);
+          dot(dir(u, b), "white", 4);
+        }
+        if (elev < 60)
+          label(
+            b === 60 ? "車尾上方" : "車頭上方",
+            [
+              ox + (b === 60 ? -1 : 1) * 292,
+              Math.max(52, Math.min(...ring.map((pt) => pt[1])) + 8),
+            ],
+            c,
+          );
+      }
+      ctx.setLineDash([7, 8]);
+      line([origin, dir(90, 90)], "#637996", 2);
+      ctx.setLineDash([]);
+      if (elev < 12) label("正上方", dir(90, 90, 422), "#344953");
+      line([origin, dir(+r.pan_cmd, t, 45)], "#243445", 24);
+      line([dir(+r.pan_cmd, t, 32), dir(+r.pan_cmd, t, 54)], "#c09028", 15);
+      dot(origin, "#132b41", 10);
+      if (Math.hypot(q[0] - origin[0], q[1] - origin[1]) > 25)
+        arrow(dir(+r.pan_cmd, t, 56), q, "#d91d49", 6);
+      dot(q, "white", 10);
+      dot(q, "#d91d49", 7);
+    }
+    function update() {
+      let r = data[idx],
+        m = r.side_deg !== "",
+        a = peak ? r.peak_side_deg : r.side_deg;
+      $("slider").value = idx;
+      $("label").textContent =
+        idx + 1 + " / 108　Pan " + r.pan_cmd + "°　Tilt " + r.tilt_cmd + "°";
+      $("pic").onerror = () => {
+        $("photo").hidden = true;
+        $("missing").hidden = false;
+      };
+      $("pic").onload = () => {
+        $("photo").hidden = false;
+        $("missing").hidden = true;
+      };
+      $("pic").src = $("photo").href =
+        "../../recordings/2026-12-16-f2-gimbal/range/" +
+        (peak ? "peak_" : "") +
+        r.photo;
+      $("toggle").textContent = peak ? "看釋放後" : "看變化最大幀";
+      $("note").textContent =
+        (peak ? "變化最大幀" : "釋放後") +
+        "　" +
+        (m ? "側拍投影約 " + Math.round(a) + "°" : "方向依指令與側拍曲線推估") +
+        (+r.tilt_cmd >= 95 ? "。此區指令增加，釋放後無明顯新增轉幅。" : "。");
+      $("detail").textContent =
+        "GPIO " + r.pin + "　·　" + r.us + " μs　·　" + r.frames + " 幀取樣";
+      $("prev").disabled = idx === 0;
+      $("next").disabled = idx === 107;
+      draw();
+    }
+    $("slider").oninput = (e) => {
+      idx = +e.target.value;
+      update();
+    };
+    $("jump").onchange = (e) => {
+      idx = +e.target.value;
+      update();
+    };
+    $("prev").onclick = () => {
+      idx--;
+      update();
+    };
+    $("next").onclick = () => {
+      idx++;
+      update();
+    };
+    $("toggle").onclick = () => {
+      peak = !peak;
+      update();
+    };
+    for (let [id, y, e] of [
+      ["iso", 26, 24],
+      ["top", 0, 90],
+      ["side", 0, 0],
+    ])
+      $(id).onclick = () => {
+        yaw = y;
+        elev = e;
+        draw();
+      };
+    C.onpointerdown = (e) => {
+      start = [e.clientX, e.clientY, yaw, elev];
+      C.setPointerCapture(e.pointerId);
+    };
+    C.onpointermove = (e) => {
+      if (start) {
+        yaw = Math.max(
+          -48,
+          Math.min(48, start[2] - (e.clientX - start[0]) * 0.55),
+        );
+        elev = Math.max(
+          0,
+          Math.min(90, start[3] + (e.clientY - start[1]) * 0.42),
+        );
+        draw();
+      }
+    };
+    C.onlostpointercapture = () => (start = null);
+    update();
+  </script>
+</html>

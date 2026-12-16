@@ -1,0 +1,3 @@
+07:25:25 holding (90, 90)
+07:25:31 holding (90, 80)
+released

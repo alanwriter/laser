@@ -1,0 +1,12 @@
+import cv2, time
+for i in (1,):
+    cap = cv2.VideoCapture(i, cv2.CAP_AVFOUNDATION)
+    if not cap.isOpened(): print(i, "not opened"); continue
+    cap.set(3, 1280); cap.set(4, 720)
+    means = []; t = time.time(); f = None
+    while time.time() - t < 6:
+        ok, fr = cap.read()
+        if ok: f = fr; means.append(round(float(fr.mean()), 1))
+    print(i, "frames", len(means), "last means", means[-3:], "size", None if f is None else f.shape)
+    if f is not None and f.mean() > 1: cv2.imwrite(f"probe{i}.jpg", f)
+    cap.release()

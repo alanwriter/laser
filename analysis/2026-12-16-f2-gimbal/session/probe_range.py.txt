@@ -1,0 +1,99 @@
+import cv2,subprocess,shlex,time,sys,pathlib,numpy as np
+remote = """
+import sys,os,lgpio as g,subprocess,socket,select,time
+assert socket.gethostname()=='pi-follower2'
+def ready():
+ assert subprocess.check_output(['vcgencmd','get_throttled']).strip()==b'throttled=0x0'
+ assert os.path.exists('/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0')
+ assert subprocess.run(['pgrep','-f','[s]ervo_hold.py|[f]ollower2?_formation.py|[l]eader_straight_calibration.py'],stdout=subprocess.DEVNULL).returncode==1
+ready()
+h=g.gpiochip_open(0)
+try:
+ print('READY',flush=True)
+ while select.select([sys.stdin],[],[],100)[0]:
+  line=sys.stdin.readline()
+  if not line: break
+  pin,a=map(int,line.split())
+  assert pin in (12,13) and 20<=a<=160
+  ready()
+  g.gpio_claim_output(h,pin,0)
+  try:
+   us=int(544+1856*a/180)
+   g.tx_servo(h,pin,us,50,0,8)
+   stop=time.monotonic()+.2
+   rising=0
+   level=0
+   while time.monotonic()<stop:
+    val=g.gpio_read(h,pin)
+    if val and not level: rising+=1
+    level=val
+    time.sleep(.00012)
+   assert not g.tx_busy(h,pin,g.TX_PWM)
+  finally:
+   g.gpio_write(h,pin,0)
+   g.gpio_free(h,pin)
+  ready()
+  print('released',pin,a,us,rising,flush=True)
+finally:
+ g.gpiochip_close(h)
+"""
+cap=cv2.VideoCapture(1,cv2.CAP_AVFOUNDATION)
+cap.set(3,1280)
+cap.set(4,720)
+ref=cv2.imread("check2.jpg")
+def frame(sec):
+ stop=time.monotonic()+sec
+ while True:
+  ok,im=cap.read()
+  assert ok and im.shape==ref.shape and im.std()>15
+  if time.monotonic()>stop: break
+ assert cv2.absdiff(im,ref)[368:545,415:660].mean()<23, 'base shifted'
+ b,g,r=cv2.split(im[:340,490:930])
+ assert np.count_nonzero((r>218)&(g<100)&(b<140))<140,'unexpected red light'
+ return im
+def crop(im):return im[:360,385:935]
+last={'t':30,'p':125}
+log=open('sweep3.csv','x',buffering=1)
+print('photo,pin,command_deg,us,highs,pan_cmd,tilt_cmd,frames,peak,after',file=log)
+prev=frame(1.4)
+with subprocess.Popen(['ssh','-T','-o','BatchMode=yes','-o','ConnectTimeout=5','-o','StrictHostKeyChecking=yes','pi-follower2','python3 -u -c '+shlex.quote(remote)],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as proc:
+ try:
+  assert proc.stdout.readline().strip()=='READY'
+  print('Ready. p/t degrees, q exits',flush=True)
+  for line in sys.stdin:
+   if line.strip()=='q':break
+   axis,*angles=line.split()
+   assert axis in last
+   for a in map(int,angles):
+    step=abs(a-last[axis])
+    assert step<=10
+    prev=frame(.26)
+    print(13 if axis=='t' else 12,a,file=proc.stdin,flush=True)
+    frames=[]
+    until=time.monotonic()+.96
+    while time.monotonic()<until:
+     ok,f=cap.read()
+     assert ok
+     frames.append(crop(f))
+    ack=proc.stdout.readline().strip()
+    assert ack.startswith('released'),ack
+    last[axis]=a
+    im=frame(.1)
+    diff=cv2.absdiff(crop(im),crop(prev))
+    motion=np.count_nonzero(diff.max(axis=2)>45)
+    name=f"{time.time_ns()}_P{last['p']}_T{last['t']}"
+    cv2.imwrite(name+".jpg",im)
+    peaks=[np.count_nonzero(cv2.absdiff(f,crop(prev)).max(axis=2)>45) for f in frames]
+    cv2.imwrite('peak_'+name+'.jpg',frames[np.argmax(peaks)])
+    cv2.imwrite('pre_'+name+'.jpg',crop(prev))
+    print(name+'.jpg',*ack.split()[1:],last['p'],last['t'],len(frames),max(peaks),motion,sep=',',file=log)
+    cv2.imwrite("last.jpg",crop(im))
+    print(ack,'peak',max(peaks),'after',motion,flush=True)
+    if (axis=='p' and step>=5 and motion<1700) or int(ack.split()[-1])<5 or (axis=='t' and max(peaks)>30000):
+     print("Review",flush=True)
+     break
+   print("waiting",flush=True)
+ finally:
+  cap.release()
+  proc.stdin.close()
+  proc.wait(5)

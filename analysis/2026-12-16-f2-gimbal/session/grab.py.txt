@@ -1,0 +1,16 @@
+import cv2, sys, time
+idxs = [int(a) for a in sys.argv[1:]] or range(5)
+for i in idxs:
+    cap = cv2.VideoCapture(i, cv2.CAP_AVFOUNDATION)
+    if not cap.isOpened():
+        print(i, "not opened"); continue
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280); cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
+    ok = False
+    t = time.time()
+    while time.time() - t < 6:
+        ok, f = cap.read()
+    if ok:
+        cv2.imwrite(f"cam{i}.jpg", f); print(i, "saved", f.shape)
+    else:
+        print(i, "no frame")
+    cap.release()

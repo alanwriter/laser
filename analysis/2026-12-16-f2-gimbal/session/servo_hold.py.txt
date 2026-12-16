@@ -1,0 +1,29 @@
+# Holds PAN/TILT angles read from stdin lines "pan,tilt"; "q" releases. Auto-release after 600 s idle.
+import lgpio, sys, select, time
+PAN, TILT = 12, 13
+def us(a):
+    a = max(20, min(160, a)); return int(544 + 1856 * a / 180)
+h = lgpio.gpiochip_open(0)
+for p in (PAN, TILT): lgpio.gpio_claim_output(h, p, 0)
+last = time.time(); cur = None
+try:
+    while time.time() - last < 600:
+        r, _, _ = select.select([sys.stdin], [], [], 1.0)
+        if not r: continue
+        line = sys.stdin.readline().strip()
+        if not line: continue
+        last = time.time()
+        if line == "q": break
+        pan, tilt = (int(v) for v in line.split(","))
+        start = cur or (pan, tilt)
+        n = max(1, int(max(abs(pan-start[0]), abs(tilt-start[1])) / 2))
+        for i in range(1, n + 1):  # move in <=2 deg steps
+            lgpio.tx_servo(h, PAN, us(start[0] + (pan-start[0])*i//n), 50)
+            lgpio.tx_servo(h, TILT, us(start[1] + (tilt-start[1])*i//n), 50)
+            time.sleep(0.03)
+        cur = (pan, tilt)
+        print(time.strftime("%H:%M:%S"), "holding", cur, flush=True)
+finally:
+    for p in (PAN, TILT):
+        lgpio.tx_servo(h, p, 0); lgpio.gpio_write(h, p, 0)
+    lgpio.gpiochip_close(h); print("released", flush=True)

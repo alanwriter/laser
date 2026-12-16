@@ -4,6 +4,15 @@
 
 在桌上固定 F2，Mac 用 iPhone「Alan相機」觀察支架，透過 SSH 讓 F2 的 Pi 4 直接控制兩顆 MG90S。測試時操作者確認雷射及輪馬達斷電，沒有對車體 Nano 發送命令。結束時最後指令為 90°／90°，兩軸已釋放，GPIO12、13 均低，`throttled=0x0`，Nano USB 仍在，沒有 Python 控制程序。這是當次結束時的狀態。
 
+## F2 關機前盤點
+
+2026-12-16 16:09（台北），SSH 主機 `pi-follower2`，Raspberry Pi 4 Model B Rev 1.5，Debian 13 trixie，Linux 6.18.34+rpt-rpi-v8 aarch64，Python 3.13.5。
+
+- **車體**　`~/pi_rover/` 頂層七支 Python 程式均與 Git `7d1ea220fb57f541be906e4bb6ec316d13f907e1` 同名檔逐位元組一致。Mac 另存 `recordings/2026-12-16-f2-gimbal/pi_rover/`，未覆蓋工作樹。F2 入口 `follower2_formation.py` 使用 `follower_formation.py`，版本 `0.3.0-dev+breadcrumb`，平滑視窗預設 160 mm。其餘檔案為 `breadcrumb_path.py`、`wave_path.py`、`turn_path.py`、`leader_formation.py`、`leader_straight_calibration.py`。車體 Nano 為 CH340 USB，當時連到 `ttyUSB0`。本次未改車體程式或重燒 Nano。
+- **雲台**　按操作者接線，Pan 接實體 pin 32／GPIO12，Tilt 接 pin 33／GPIO13。5V 用 pin 2、4，GND 用 pin 6、34。HW-493 測試時斷電，尚未由 Pi 切換電源。Pi 使用 `gpiochip0` 與 `python3-lgpio 0.2.2-1~rpt1+trixie`。未見 PWM overlay 設定或已註冊的 PWM 裝置。沒有發現以雲台或車體相關名稱註冊的 systemd 服務。當天以 SSH 臨時執行，未建立開機自啟。
+- **暫存檔**　F2 的 `/tmp/servo_hold.py`、`servo_cmd`、`servo_hold.log` 已與 [session](session/) 下附加 .txt 的三個檔案比對 SHA-256。另將 `/tmp/view.jpg` 核對後存為 Mac 本機 `recordings/2026-12-16-f2-gimbal/f2_view.jpg`。重開機後不依賴 /tmp 保留內容。
+- **影像**　Pi 有 `rpicam-apps-lite 1.12.0-1`、`python3-serial 3.5-2`，`camera_auto_detect=1`，當時系統 Python 找不到 cv2、numpy、picamera2。今日視覺分析由 Mac 完成。以上盤點涵蓋專案程式與環境，未製作整張 SD 卡映像。
+
 ## 實測結果
 
 - Pan 在 Tilt 20°、90° 兩端都有走完 20°–160° 指令區間。140° 是指令跨度，實際機械轉角未校準。

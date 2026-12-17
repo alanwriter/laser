@@ -20,6 +20,7 @@ Nano 原始碼另存在 [Arduino-ugv](https://github.com/alanwriter/Arduino-ugv)
 | 郭振華老師有哪些編隊研究？怎麼查臺灣學者的論文與計畫？ | [編隊控制文獻與三車專案對照](../analysis/2026-12-17-guo-formation-survey/README.md) |
 | 怎麼操作三車？ | [`pi_rover/RUNBOOK.md`](../pi_rover/RUNBOOK.md)、[`pi_rover/CALIBRATION_PLAN.md`](../pi_rover/CALIBRATION_PLAN.md) |
 | 軌跡圖怎麼畫？ | [`pi_rover/PLOT_CONVENTIONS.md`](../pi_rover/PLOT_CONVENTIONS.md) |
+| F2 雷射對準程式怎麼分工、怎麼跑？ | [LASER_AIM.md](LASER_AIM.md) |
 | Mac 雷射雲台原始專案？ | [根目錄 README.md](../README.md)、`vision_pointer.py` |
 
 ## 資料夾

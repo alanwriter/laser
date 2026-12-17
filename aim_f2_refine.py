@@ -28,7 +28,7 @@ def main():
     p.add_argument("--step", type=float, default=4.0)
     p.add_argument("--trials", type=int, default=40)
     p.add_argument("--tolerance", type=float, default=6.0)
-    p.add_argument("--hold", type=float, default=60.0)
+    p.add_argument("--hold", type=float, default=2.0)
     p.add_argument("--from-below", type=float, default=5.0, help="overshoot below, 0 = off")
     args = p.parse_args()
     folder = Path("recordings/2026-12-17-f2-aim") / datetime.now().strftime("refine.%H%M%S")
@@ -77,7 +77,7 @@ def main():
                 pose[i] = a
         time.sleep(settle)
 
-    def measure(tag):
+    def measure(tag, radius=60):
         nonlocal expect
         dots, xs = [], []
         for k in range(3):
@@ -89,7 +89,7 @@ def main():
                 xs.append(x[0])
             seen = [np.array(c[:2]) for c in candidates(f)
                     if len(static) == 0 or np.hypot(*(static - c[:2]).T).min() >= 6]
-            seen = [c for c in seen if np.linalg.norm(c - expect) < 60]
+            seen = [c for c in seen if np.linalg.norm(c - expect) < radius]
             if seen:
                 dots.append(min(seen, key=lambda c: np.linalg.norm(c - expect)))
         if len(dots) < 2 or not xs:
@@ -114,7 +114,7 @@ def main():
         static = np.vstack([static] + [np.array(fresh).reshape(-1, 2)])
         log(event="static", fresh=len(fresh))
         go(*[float(v) for v in args.start.split(",")], settle=0.8)
-        d0, x = measure("start")
+        d0, x = measure("start", radius=200)
         best = [list(pose), float(np.linalg.norm(x - d0)), d0]
         log(event="start", pan=pose[0], tilt=pose[1], dot=d0.round(1).tolist(),
             x=x.round(1).tolist(), err=round(best[1], 1))

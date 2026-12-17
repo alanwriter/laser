@@ -26,7 +26,8 @@ LIMITS = {12: (20.0, 160.0), 13: (20.0, 90.0)}
 def find_x(frame):
     """Centroid and bbox of the single X-shaped green blob (as in track_f2)."""
     b, g, r = cv2.split(frame.astype(np.int16))
-    green = np.uint8((g > 48) & (g - r > 14) & (g - b > 23))
+    # relaxed 2026-12-17: backlit print at -3 EV is only about G 55, G-B 12
+    green = np.uint8((g > 40) & (g - r > 10) & (g - b > 10))
     n, labels, stats, centers = cv2.connectedComponentsWithStats(green)
     found = []
     for i in range(1, n):

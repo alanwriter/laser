@@ -24,11 +24,12 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--start", required=True, help="pan,tilt")
     p.add_argument("--expect", required=True, help="approximate dot pixel x,y at start")
-    p.add_argument("--scan", required=True, help="scan.json from aim_f2_map.py")
+    p.add_argument("--scan", help="optional scan.json from aim_f2_map.py (static spots)")
     p.add_argument("--step", type=float, default=4.0)
     p.add_argument("--trials", type=int, default=40)
     p.add_argument("--tolerance", type=float, default=6.0)
     p.add_argument("--hold", type=float, default=60.0)
+    p.add_argument("--from-below", type=float, default=5.0, help="overshoot below, 0 = off")
     args = p.parse_args()
     folder = Path("recordings/2026-12-17-f2-aim") / datetime.now().strftime("refine.%H%M%S")
     folder.mkdir(parents=True)
@@ -41,10 +42,12 @@ def main():
         with (folder / "log.jsonl").open("a") as f:
             print(line, file=f)
 
-    rows = json.loads(Path(args.scan).read_text())["rows"]
-    allc = np.array([(c[0], c[1]) for r in rows for c in r["c"]])
-    static = np.array([c for c in allc
-                       if np.count_nonzero(np.hypot(*(allc - c).T) < 6) > 0.25 * len(rows)])
+    static = np.zeros((0, 2))
+    if args.scan:
+        rows = json.loads(Path(args.scan).read_text())["rows"]
+        allc = np.array([(c[0], c[1]) for r in rows for c in r["c"]])
+        static = np.array([c for c in allc
+                           if np.count_nonzero(np.hypot(*(allc - c).T) < 6) > 0.25 * len(rows)])
 
     subprocess.run(["ssh", "pi-follower2", "cat > /tmp/f2_hold_worker.py"],
                    input=WORKER.read_bytes(), check=True, timeout=15)
@@ -56,14 +59,21 @@ def main():
     pose = [None, None]
     expect = np.array([float(v) for v in args.expect.split(",")])
 
+    def send(pin, a):
+        worker.stdin.write(f"{pin} {a:.2f}\n")
+        worker.stdin.flush()
+        if not worker.stdout.readline().startswith("held"):
+            raise RuntimeError("worker error")
+
     def go(pan, tilt, settle=0.5):
+        """Always approach each target from below to take up the backlash."""
         for i, (pin, a) in enumerate(((12, pan), (13, tilt))):
             a = float(np.clip(a, 20, 160))
             if pose[i] != a:
-                worker.stdin.write(f"{pin} {a:.2f}\n")
-                worker.stdin.flush()
-                if not worker.stdout.readline().startswith("held"):
-                    raise RuntimeError("worker error")
+                if args.from_below and (pose[i] is None or a < pose[i]):
+                    send(pin, max(20.0, a - args.from_below))
+                    time.sleep(0.15)
+                send(pin, a)
                 pose[i] = a
         time.sleep(settle)
 
@@ -79,7 +89,7 @@ def main():
                 xs.append(x[0])
             seen = [np.array(c[:2]) for c in candidates(f)
                     if len(static) == 0 or np.hypot(*(static - c[:2]).T).min() >= 6]
-            seen = [c for c in seen if np.linalg.norm(c - expect) < 100]
+            seen = [c for c in seen if np.linalg.norm(c - expect) < 60]
             if seen:
                 dots.append(min(seen, key=lambda c: np.linalg.norm(c - expect)))
         if len(dots) < 2 or not xs:
@@ -91,6 +101,18 @@ def main():
     status = 1
     try:
         cam.frame(skip=5, timeout=10)
+        # Spots that stay put while the laser moves are static (camera drifts, so
+        # find them now): three poses, keep candidates seen in all three.
+        start = [float(v) for v in args.start.split(",")]
+        views = []
+        for dp in (-3.0, 3.0, 0.0):
+            go(start[0] + dp, start[1], settle=0.6)
+            _, f = cam.frame(skip=3)
+            views.append(np.array([c[:2] for c in candidates(f)]).reshape(-1, 2))
+        fresh = [c for c in views[0]
+                 if all(len(v) and np.hypot(*(v - c).T).min() < 4 for v in views[1:])]
+        static = np.vstack([static] + [np.array(fresh).reshape(-1, 2)])
+        log(event="static", fresh=len(fresh))
         go(*[float(v) for v in args.start.split(",")], settle=0.8)
         d0, x = measure("start")
         best = [list(pose), float(np.linalg.norm(x - d0)), d0]

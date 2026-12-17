@@ -48,7 +48,7 @@ if __name__ == "__main__":
         raise SystemExit("Expected report or confirm")
     data = subprocess.check_output([
         "rpicam-still", "-n", "-t", "1200", "--width", "640", "--height", "480",
-        "--verbose", "0", "-e", "bmp" if mode == "report" else "jpg", "-o", "-",
+        "--rotation", "180", "--verbose", "0", "-e", "bmp" if mode == "report" else "jpg", "-o", "-",
     ], timeout=10)
     if mode == "report":
         print(json.dumps({"area_fraction": candidate(data)}))

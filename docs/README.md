@@ -17,6 +17,7 @@ Nano 原始碼另存在 [Arduino-ugv](https://github.com/alanwriter/Arduino-ugv)
 | 接下來要做什麼？ | [研究路線 ROADMAP.md](ROADMAP.md)、GitHub Issues |
 | 怎麼寫 commit、打 tag、看版本差異？ | [版本管理指南 GIT_GUIDE.md](GIT_GUIDE.md) |
 | 論文資料（簡報、碩論、影片）在哪？ | [THESIS_MATERIALS.md](THESIS_MATERIALS.md) |
+| 郭振華老師有哪些編隊研究？怎麼查臺灣學者的論文與計畫？ | [編隊控制文獻與三車專案對照](../analysis/2026-12-17-guo-formation-survey/README.md) |
 | 怎麼操作三車？ | [`pi_rover/RUNBOOK.md`](../pi_rover/RUNBOOK.md)、[`pi_rover/CALIBRATION_PLAN.md`](../pi_rover/CALIBRATION_PLAN.md) |
 | 軌跡圖怎麼畫？ | [`pi_rover/PLOT_CONVENTIONS.md`](../pi_rover/PLOT_CONVENTIONS.md) |
 | Mac 雷射雲台原始專案？ | [根目錄 README.md](../README.md)、`vision_pointer.py` |

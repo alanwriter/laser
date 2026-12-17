@@ -27,17 +27,21 @@
 
 用 `git diff 7d1ea22 HEAD --stat -- pi_rover/` 可以看完整差異。
 
-## 三、F2 雲台（2026-12-16）
+## 三、F2 雲台（2026-12-17）
 
 - 雲台程式只在桌測時用 SSH 臨時執行，**沒有部署成常駐程式**，沒有 systemd 服務。
 - F2 Pi：Raspberry Pi 4 Model B Rev 1.5、Debian 13 trixie、Linux 6.18.34+rpt-rpi-v8、Python 3.13.5、
   `python3-lgpio 0.2.2`、`rpicam-apps-lite 1.12.0`；系統 Python 沒有 cv2／numpy／picamera2。
-- 硬體 PWM overlay 尚未啟用。
+- **硬體 PWM 已啟用（2026-12-17 13:39 重開後確認）**：`/boot/firmware/config.txt` 的 `[all]` 加了
+  `dtoverlay=pwm-2chan,pin=12,func=4,pin2=13,func2=4`，原檔備份 `config.txt.bak-20261217`；
+  `pwmchip0` 兩通道，GPIO12／13 = PWM0_0／PWM0_1，`export` 屬 gpio 群組（不需 sudo）。
+- 對準用的 `pi_rover/f2_hold_worker.py` 每次由 Mac 複製到 F2 `/tmp` 執行，不在 `~/pi_rover/`。
 
 ## 四、部署歷史
 
 | 日期 | 車 | 內容 | 紀錄 |
 |---|---|---|---|
+| 2026-12-17 | F2 Pi | 開機設定加硬體 PWM overlay（GPIO12／13） | [F2 雷射對準](../analysis/2026-12-17-f2-laser-aim/README.md) |
 | 2026-11-24 | 三台 Pi | 部署 breadcrumb 分支 `7d1ea22` | [breadcrumb 紀錄](../analysis/2026-11-24-breadcrumb-path/README.md) |
 | 2026-11-18 | 三台 Nano | 各自 2 m 比例等效輪徑 | [輪徑驗收](../analysis/2026-11-18-wheel-diameter-2m/README.md) |
 | 2026-11-18 | F1、F2 Nano | 逐輪速度前饋 | [`firmware/builds/2026-11-18/`](../firmware/builds/2026-11-18/README.md) |

@@ -75,7 +75,8 @@ OV5647 裝在臨時支架上，實測**不跟雷射一起轉**，畫面轉 180°
 | `plane.215225/` | 找平面＋跳躍：`plane.mp4`（標註）、`video.mjpeg`（673 幀）、`plane.jpg`、`results.json`、`log.jsonl` | 影片 21:52:26–21:53:15（約 13.7 fps）；掃描 t=6.4–48.7 s ≈ 21:52:31–21:53:14 |
 | `refine.214554/` | 成功對準 1.4 px；`start.jpg`、`t01.jpg`、`log.jsonl`（無影片） | t=7.7 s ≈ 21:46:02 起點 27.7 px；t=8.6 s ≈ 21:46:03 到位 |
 
-2026-12-17 晚間整理：只保留上面兩趟真正在追蹤的紀錄；其餘（鏡頭／紙張調整照片、loop、map、path、卡在約 25 px 的 refine 試跑）已移除，本 README 的數字仍以當時 log 為準。
+| `path.215104/` | 從紙左邊界走回 X（羅盤搜尋）：`boundary_return.mp4`（只剪走回段，12.6 s，標 X 中心、紅點軌跡與誤差）、`boundary_return.jpg`（軌跡總圖）、`boundary_return.csv`（逐幀紅點位置與誤差）、原始 `video.mjpeg` | 走回段約 21:51:19–21:51:32；誤差 197 → 最小 16 px（t≈12 s），使用者改需求時中途停止，結束時 34 px，**未收斂** |
+2026-12-17 晚間整理：只保留上面三趟真正在追蹤的紀錄；其餘（鏡頭／紙張調整照片、loop、map、path、卡在約 25 px 的 refine 試跑）已移除，本 README 的數字仍以當時 log 為準。
 
 `video.mjpeg` 可用 VLC 開，或以 `track_f2.read_frames()` 逐幀讀；幀時間可用起訖時間平均分配估算。
 
@@ -88,7 +89,7 @@ OV5647 裝在臨時支架上，實測**不跟雷射一起轉**，畫面轉 180°
 - `pi_rover/f2_hold_worker.py`：F2 端持續保持的舵機 worker；有 2 通道 PWM chip 時用硬體 PWM，否則退回 lgpio。
 - `track_f2.py`：另一工作階段寫的量測（X＋白核心紅點）；`pi_rover/f2_observe.py` 加上畫面旋轉 180°。
 
-原始影像與 log 在本機 `recordings/2026-12-17-f2-aim/`（不進 Git，只保留 `plane.215225/`、`refine.214554/`）。
+原始影像與 log 在本機 `recordings/2026-12-17-f2-aim/`（不進 Git，只保留 `plane.215225/`、`refine.214554/`、`path.215104/`）。
 
 ## 下一步
 

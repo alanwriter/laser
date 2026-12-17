@@ -33,6 +33,10 @@ def verify(frame: np.ndarray) -> bool:
     if not 0.5 <= w / h <= 2:
         return False
     mask = green_mask(frame, GREEN)[y:y+h, x:x+w]
+    return has_x_pattern(mask)
+
+
+def has_x_pattern(mask):
     cells = cv2.resize(mask, (5, 5), interpolation=cv2.INTER_AREA) / 255
     arms = cells[[1, 1, 2, 3, 3], [1, 3, 2, 1, 3]]
     gaps = cells[[0, 2, 2, 4], [2, 0, 4, 2]]
@@ -47,6 +51,10 @@ def run(leader, previews, capture, log=print):
         return "NO_TARGET", []
     log("Leader 發現綠色 X，詢問 F1、F2")
     scores = {name: report(frame) for name, frame in previews.items()}
+    return dispatch(scores, capture, log, start)
+
+
+def dispatch(scores, capture, log, start, check=verify):
     for name, score in scores.items():
         log(f"{name} 回報綠色候選區占畫面 {score:.2%}" if score else f"{name} 回報無候選區")
 
@@ -64,9 +72,9 @@ def run(leader, previews, capture, log=print):
             log(f"{name} 未回傳確認照")
         else:
             log(f"{name} 回傳確認照")
-            if verify(evidence):
+            if check(evidence):
                 elapsed_ms = (perf_counter() - start) * 1000
-                log(f"Leader 確認 {name} 照片有綠色 X，完成（本機處理 {elapsed_ms:.2f} ms）")
+                log(f"Leader 確認 {name} 照片有綠色 X，完成（流程耗時 {elapsed_ms:.2f} ms）")
                 return "DONE", attempts
             log("Leader 未能驗證 X 形，退回")
     log("Leader 無其他可派車輛，任務未完成")

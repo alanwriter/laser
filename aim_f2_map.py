@@ -24,7 +24,10 @@ PAN_RANGE, TILT_RANGE = (20.0, 160.0), (20.0, 120.0)
 
 
 class Stream:
-    def __init__(self):
+    def __init__(self, record=None):
+        self.record_path = record
+        self.record = open(record, "wb") if record else None
+        self.stamps, self.wall = [], []
         self.proc = subprocess.Popen(
             ["ssh", "-o", "BatchMode=yes", "pi-follower2",
              "exec rpicam-vid -n --rotation 180 --width 1296 --height 972 --framerate 15 "
@@ -47,6 +50,10 @@ class Stream:
                     break
                 with self.lock:
                     self.jpeg, self.count = buf[s:e + 2], self.count + 1
+                    if self.record:
+                        self.record.write(self.jpeg)
+                        self.stamps.append(time.monotonic())
+                        self.wall.append(time.time())
                 buf = buf[e + 2:]
 
     def frame(self, skip=3, timeout=5):
@@ -65,6 +72,13 @@ class Stream:
 
     def close(self):
         self.proc.terminate()
+        if self.record:
+            with self.lock:
+                self.record.close()
+                self.record = None
+            # wall-clock time (Unix seconds, Mac clock) of every recorded frame
+            with open(str(self.record_path) + ".times.json", "w") as f:
+                json.dump(self.wall, f)
 
 
 def candidates(frame):
